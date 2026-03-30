@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provably Fair — RipBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0a0a0f',
+            card: '#12121a',
+            border: '#1e1e2e',
+            accent: '#00e5ff',
+            purple: '#7c3aed',
+            success: '#10b981',
+            warning: '#f59e0b',
+            danger: '#ef4444',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a0f; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #1e1e2e; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2e2e3e; }
+
+    .glow-cyan { box-shadow: 0 0 20px rgba(0, 229, 255, 0.15), 0 0 60px rgba(0, 229, 255, 0.05); }
+    .glow-purple { box-shadow: 0 0 20px rgba(124, 58, 237, 0.15), 0 0 60px rgba(124, 58, 237, 0.05); }
+    .glow-cyan-strong { box-shadow: 0 0 30px rgba(0, 229, 255, 0.3), 0 0 80px rgba(0, 229, 255, 0.1); }
+
+    .glass {
+      background: rgba(18, 18, 26, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(30, 30, 46, 0.8);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00e5ff, #7c3aed);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      border: 1px solid #1e1e2e;
+      transition: all 0.2s ease;
+    }
+    .btn-outline:hover {
+      border-color: #00e5ff;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .step-line {
+      position: absolute;
+      left: 23px;
+      top: 48px;
+      bottom: -24px;
+      width: 2px;
+      background: linear-gradient(to bottom, #00e5ff, #7c3aed);
+      opacity: 0.3;
+    }
+
+    .hash-display {
+      background: #0a0a0f;
+      border: 1px solid #1e1e2e;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #00e5ff;
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    .input-field {
+      background: #0a0a0f;
+      border: 1px solid #1e1e2e;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .input-field:focus {
+      border-color: #00e5ff;
+      box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.1);
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.05), rgba(124, 58, 237, 0.05));
+      border: 1px solid rgba(0, 229, 255, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .faq-item {
+      transition: all 0.2s ease;
+    }
+    .faq-item[open] {
+      background: rgba(0, 229, 255, 0.03);
+    }
+    .faq-item summary {
+      cursor: pointer;
+      list-style: none;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::before {
+      content: '+';
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      background: #1e1e2e;
+      border-radius: 6px;
+      margin-right: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #00e5ff;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .faq-item[open] summary::before {
+      content: '−';
+      background: rgba(0, 229, 255, 0.15);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeInUp 0.5s ease forwards; }
+    .animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
+    .animate-delay-4 { animation-delay: 0.4s; opacity: 0; }
+    .animate-delay-5 { animation-delay: 0.5s; opacity: 0; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.1); }
+      50% { box-shadow: 0 0 40px rgba(0, 229, 255, 0.25); }
+    }
+    .pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+
+    .verify-btn-row button {
+      transition: all 0.15s ease;
+    }
+    .verify-btn-row button:hover {
+      background: rgba(0, 229, 255, 0.1);
+      color: #00e5ff;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Navigation -->
+  <nav class="sticky top-0 z-50 glass border-b border-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-purple flex items-center justify-center">
+            <svg class="w-5 h-5 text-bg" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+            </svg>
+          </div>
+          <span class="text-xl font-bold bg-gradient-to-r from-accent to-purple bg-clip-text text-transparent">RipBox</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8">
+          <a href="index.html" class="text-sm text-gray-400 hover:text-accent transition-colors">Home</a>
+          <a href="packs.html" class="text-sm text-gray-400 hover:text-accent transition-colors">Packs</a>
+          <a href="collection.html" class="text-sm text-gray-400 hover:text-accent transition-colors">My Collection</a>
+          <a href="fair.html" class="text-sm text-accent font-medium">Provably Fair</a>
+        </div>
+
+        <div class="hidden md:flex items-center gap-3">
+          <button class="btn-outline px-4 py-2 rounded-lg text-sm text-gray-300 hover:text-white">Login</button>
+          <button class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold text-bg">Sign Up</button>
+        </div>
+
+        <button id="mobile-menu-btn" class="md:hidden p-2 text-gray-400 hover:text-accent transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden pb-4">
+        <div class="flex flex-col gap-2">
+          <a href="index.html" class="px-3 py-2 rounded-lg text-sm text-gray-400 hover:text-accent hover:bg-card transition-all">Home</a>
+          <a href="packs.html" class="px-3 py-2 rounded-lg text-sm text-gray-400 hover:text-accent hover:bg-card transition-all">Packs</a>
+          <a href="collection.html" class="px-3 py-2 rounded-lg text-sm text-gray-400 hover:text-accent hover:bg-card transition-all">My Collection</a>
+          <a href="fair.html" class="px-3 py-2 rounded-lg text-sm text-accent bg-card font-medium">Provably Fair</a>
+          <div class="flex gap-2 mt-2 px-3">
+            <button class="btn-outline px-4 py-2 rounded-lg text-sm text-gray-300 flex-1">Login</button>
+            <button class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold text-bg flex-1">Sign Up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- Hero Section -->
+    <div class="animate-fade-in text-center mb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent/20 bg-accent/5 mb-6">
+        <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+        <span class="text-xs font-medium text-accent">Cryptographically Verified</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-bold mb-4">
+        <span class="bg-gradient-to-r from-accent to-purple bg-clip-text text-transparent">Provably Fair</span>
+        <br>
+        <span class="text-white">Every Rip Verified</span>
+      </h1>
+      <p class="text-gray-400 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">
+        We use HMAC-SHA256 cryptographic hashing to ensure every pack rip is completely random and verifiable. We can't cheat. You can prove it.
+      </p>
+    </div>
+
+    <!-- How It Works — 4 Steps -->
+    <div class="animate-fade-in animate-delay-1 mb-16">
+      <h2 class="text-2xl font-bold mb-8 text-center">How It Works</h2>
+      <div class="space-y-6">
+
+        <!-- Step 1 -->
+        <div class="glass rounded-xl p-6 sm:p-8 relative">
+          <div class="flex items-start gap-5">
+            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-accent to-accent/40 flex items-center justify-center text-bg font-bold text-lg">1</div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-bold text-white mb-2">Before Your Rip</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                We generate a random <strong class="text-white">Server Seed</strong> and show you its SHA-256 hash. We can't change the seed after showing you the hash — that would change the hash.
+              </p>
+              <div class="hash-display">
+                <span class="text-gray-500 text-[11px] block mb-1">Server Seed Hash (shown to you before rip):</span>
+                e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="glass rounded-xl p-6 sm:p-8">
+          <div class="flex items-start gap-5">
+            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-purple to-purple/40 flex items-center justify-center text-white font-bold text-lg">2</div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-bold text-white mb-2">You Set Your Seed</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                You can set your own <strong class="text-white">Client Seed</strong> — any text you want. This ensures we can't predict or manipulate the outcome.
+              </p>
+              <div class="hash-display">
+                <span class="text-gray-500 text-[11px] block mb-1">Your Client Seed:</span>
+                <span class="text-purple">my-lucky-seed-2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="glass rounded-xl p-6 sm:p-8">
+          <div class="flex items-start gap-5">
+            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-accent to-purple flex items-center justify-center text-white font-bold text-lg">3</div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-bold text-white mb-2">The Rip Happens</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                Your result is determined by: <strong class="text-white">HMAC-SHA256(serverSeed, clientSeed + nonce)</strong>. The output is converted to a number that maps to your card pull.
+              </p>
+              <div class="formula-box text-center">
+                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mono text-sm">
+                  <span class="text-gray-500">HMAC-SHA256(</span>
+                  <span class="px-3 py-1 rounded-lg bg-accent/10 border border-accent/30 text-accent">serverSeed</span>
+                  <span class="text-gray-500">,</span>
+                  <span class="px-3 py-1 rounded-lg bg-purple/10 border border-purple/30 text-purple">clientSeed</span>
+                  <span class="text-gray-500">:</span>
+                  <span class="px-3 py-1 rounded-lg bg-warning/10 border border-warning/30 text-warning">nonce</span>
+                  <span class="text-gray-500">)</span>
+                  <span class="text-gray-500">=</span>
+                  <span class="px-3 py-1 rounded-lg bg-success/10 border border-success/30 text-success">result</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="glass rounded-xl p-6 sm:p-8">
+          <div class="flex items-start gap-5">
+            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-success to-success/40 flex items-center justify-center text-bg font-bold text-lg">4</div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-bold text-white mb-2">After Your Rip</h3>
+              <p class="text-gray-400 text-sm leading-relaxed mb-3">
+                We reveal the unhashed <strong class="text-white">Server Seed</strong>. You can now verify: hash the revealed seed yourself and confirm it matches the hash we showed you before the rip.
+              </p>
+              <div class="flex items-start gap-3 p-3 rounded-lg bg-success/5 border border-success/20">
+                <svg class="w-5 h-5 text-success flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <p class="text-sm text-gray-300"><strong class="text-success">If they match</strong> — the rip was fair. <strong class="text-danger">If they don't</strong> — something is wrong (report it).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Live Verification Tool -->
+    <div class="animate-fade-in animate-delay-2 mb-16" id="verify-tool">
+      <h2 class="text-2xl font-bold mb-2 text-center">Live Verification Tool</h2>
+      <p class="text-gray-500 text-sm text-center mb-8">Enter the seeds from any rip to independently verify the result</p>
+
+      <div class="glass rounded-2xl p-6 sm:p-8 glow-cyan pulse-glow">
+        <div class="grid sm:grid-cols-2 gap-5 mb-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2 uppercase tracking-wider">Server Seed</label>
+            <input type="text" id="server-seed" class="input-field" value="a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6" placeholder="Enter server seed...">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2 uppercase tracking-wider">Client Seed</label>
+            <input type="text" id="client-seed" class="input-field" value="my-lucky-seed-2026" placeholder="Enter client seed...">
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-5 mb-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2 uppercase tracking-wider">Nonce</label>
+            <input type="number" id="nonce" class="input-field" value="1" min="0" placeholder="Enter nonce...">
+          </div>
+          <div class="flex items-end">
+            <button id="verify-btn" class="btn-primary w-full px-6 py-2.5 rounded-xl text-sm font-bold text-bg flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+              Verify
+            </button>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="verify-results" class="hidden">
+          <div class="border-t border-border pt-6">
+            <h4 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-4">Verification Results</h4>
+            <div class="space-y-4">
+              <div>
+                <p class="text-[11px] text-gray-500 mb-1">HMAC-SHA256 Hash</p>
+                <div class="hash-display text-xs" id="result-hash">—</div>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="bg-bg rounded-xl p-4 border border-border">
+                  <p class="text-[11px] text-gray-500 mb-1">Result Number</p>
+                  <p class="text-2xl font-bold mono text-white" id="result-number">—</p>
+                  <p class="text-[10px] text-gray-600 mt-1">Range: 0–9999</p>
+                </div>
+                <div class="bg-bg rounded-xl p-4 border border-border" id="result-tier-box">
+                  <p class="text-[11px] text-gray-500 mb-1">Card Tier</p>
+                  <p class="text-2xl font-bold" id="result-tier">—</p>
+                  <p class="text-[10px] text-gray-600 mt-1" id="result-range">—</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Probability Ranges Table -->
+    <div class="animate-fade-in animate-delay-3 mb-16">
+      <h2 class="text-2xl font-bold mb-2 text-center">Probability Ranges</h2>
+      <p class="text-gray-500 text-sm text-center mb-8">How the result number maps to card tiers</p>
+
+      <div class="glass rounded-xl overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border">
+              <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Range</th>
+              <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tier</th>
+              <th class="px-6 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Probability</th>
+              <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Visual</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr class="hover:bg-card/50 transition-colors">
+              <td class="px-6 py-4 mono text-gray-400 text-xs">0 – 8299</td>
+              <td class="px-6 py-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-700/50 text-gray-300 border border-gray-600/30">Common</span>
+              </td>
+              <td class="px-6 py-4 text-center font-bold text-white">83%</td>
+              <td class="px-6 py-4">
+                <div class="w-full bg-bg rounded-full h-2">
+                  <div class="h-2 rounded-full bg-gray-500" style="width: 83%"></div>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-card/50 transition-colors">
+              <td class="px-6 py-4 mono text-gray-400 text-xs">8300 – 9499</td>
+              <td class="px-6 py-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent border border-accent/30">Rare</span>
+              </td>
+              <td class="px-6 py-4 text-center font-bold text-white">12%</td>
+              <td class="px-6 py-4">
+                <div class="w-full bg-bg rounded-full h-2">
+                  <div class="h-2 rounded-full bg-accent" style="width: 12%"></div>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-card/50 transition-colors">
+              <td class="px-6 py-4 mono text-gray-400 text-xs">9500 – 9899</td>
+              <td class="px-6 py-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple/10 text-purple border border-purple/30">Ultra Rare</span>
+              </td>
+              <td class="px-6 py-4 text-center font-bold text-white">4%</td>
+              <td class="px-6 py-4">
+                <div class="w-full bg-bg rounded-full h-2">
+                  <div class="h-2 rounded-full bg-purple" style="width: 4%"></div>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-card/50 transition-colors">
+              <td class="px-6 py-4 mono text-gray-400 text-xs">9900 – 9999</td>
+              <td class="px-6 py-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-warning/10 text-warning border border-warning/30">Chase / Legendary</span>
+              </td>
+              <td class="px-6 py-4 text-center font-bold text-white">1%</td>
+              <td class="px-6 py-4">
+                <div class="w-full bg-bg rounded-full h-2">
+                  <div class="h-2 rounded-full bg-warning" style="width: 1%"></div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Rip History Verification -->
+    <div class="animate-fade-in animate-delay-4 mb-16">
+      <h2 class="text-2xl font-bold mb-2 text-center">Rip History Verification</h2>
+      <p class="text-gray-500 text-sm text-center mb-8">All seeds are revealed after each rip so you can verify independently</p>
+
+      <div class="glass rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-border">
+                <th class="px-4 py-3 text-left text-[10px] font-medium text-gray-500 uppercase tracking-wider">Rip #</th>
+                <th class="px-4 py-3 text-left text-[10px] font-medium text-gray-500 uppercase tracking-wider">Server Seed</th>
+                <th class="px-4 py-3 text-left text-[10px] font-medium text-gray-500 uppercase tracking-wider">Client Seed</th>
+                <th class="px-4 py-3 text-center text-[10px] font-medium text-gray-500 uppercase tracking-wider">Nonce</th>
+                <th class="px-4 py-3 text-center text-[10px] font-medium text-gray-500 uppercase tracking-wider">Result</th>
+                <th class="px-4 py-3 text-center text-[10px] font-medium text-gray-500 uppercase tracking-wider">Outcome</th>
+                <th class="px-4 py-3 text-center text-[10px] font-medium text-gray-500 uppercase tracking-wider"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border verify-btn-row" id="history-table">
+              <tr class="hover:bg-card/50 transition-colors">
+                <td class="px-4 py-3 mono text-accent font-medium">#23</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[120px] truncate">a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[100px] truncate">my-lucky-seed-2026</td>
+                <td class="px-4 py-3 text-center mono text-gray-400">1</td>
+                <td class="px-4 py-3 text-center mono font-medium text-white">—</td>
+                <td class="px-4 py-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent/10 text-accent">Rare</span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <button class="px-3 py-1 rounded-lg text-[10px] font-medium text-gray-500 border border-border hover:border-accent" onclick="fillVerify('a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6','my-lucky-seed-2026',1)">Verify</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-card/50 transition-colors">
+                <td class="px-4 py-3 mono text-accent font-medium">#22</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[120px] truncate">f7e8d9c0b1a2f3e4d5c6b7a8f9e0d1c2</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[100px] truncate">collector_alpha</td>
+                <td class="px-4 py-3 text-center mono text-gray-400">7</td>
+                <td class="px-4 py-3 text-center mono font-medium text-white">—</td>
+                <td class="px-4 py-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-700/50 text-gray-400">Common</span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <button class="px-3 py-1 rounded-lg text-[10px] font-medium text-gray-500 border border-border hover:border-accent" onclick="fillVerify('f7e8d9c0b1a2f3e4d5c6b7a8f9e0d1c2','collector_alpha',7)">Verify</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-card/50 transition-colors">
+                <td class="px-4 py-3 mono text-accent font-medium">#21</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[120px] truncate">9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[100px] truncate">ripbox-fan-99</td>
+                <td class="px-4 py-3 text-center mono text-gray-400">3</td>
+                <td class="px-4 py-3 text-center mono font-medium text-white">—</td>
+                <td class="px-4 py-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple/10 text-purple">Ultra Rare</span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <button class="px-3 py-1 rounded-lg text-[10px] font-medium text-gray-500 border border-border hover:border-accent" onclick="fillVerify('9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d','ripbox-fan-99',3)">Verify</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-card/50 transition-colors">
+                <td class="px-4 py-3 mono text-accent font-medium">#20</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[120px] truncate">3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[100px] truncate">card-master-x</td>
+                <td class="px-4 py-3 text-center mono text-gray-400">12</td>
+                <td class="px-4 py-3 text-center mono font-medium text-white">—</td>
+                <td class="px-4 py-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-700/50 text-gray-400">Common</span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <button class="px-3 py-1 rounded-lg text-[10px] font-medium text-gray-500 border border-border hover:border-accent" onclick="fillVerify('3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f','card-master-x',12)">Verify</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-card/50 transition-colors">
+                <td class="px-4 py-3 mono text-accent font-medium">#19</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[120px] truncate">b5a4c3d2e1f0b6a5c4d3e2f1b7a6c5d4</td>
+                <td class="px-4 py-3 mono text-gray-400 max-w-[100px] truncate">my-lucky-seed-2026</td>
+                <td class="px-4 py-3 text-center mono text-gray-400">2</td>
+                <td class="px-4 py-3 text-center mono font-medium text-white">—</td>
+                <td class="px-4 py-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warning/10 text-warning">Legendary</span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <button class="px-3 py-1 rounded-lg text-[10px] font-medium text-gray-500 border border-border hover:border-accent" onclick="fillVerify('b5a4c3d2e1f0b6a5c4d3e2f1b7a6c5d4','my-lucky-seed-2026',2)">Verify</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="animate-fade-in animate-delay-5 mb-16">
+      <h2 class="text-2xl font-bold mb-8 text-center">Frequently Asked Questions</h2>
+      <div class="space-y-3 max-w-3xl mx-auto">
+
+        <details class="faq-item glass rounded-xl overflow-hidden">
+          <summary class="px-6 py-4 flex items-center text-sm font-medium text-white">
+            Can RipBox rig the results?
+          </summary>
+          <div class="px-6 pb-5 pl-16 text-sm text-gray-400 leading-relaxed">
+            <strong class="text-white">No.</strong> The server seed is committed (as a hash) before you even rip. We cannot change the seed after committing the hash without the mismatch being immediately detectable. Your client seed adds additional entropy that we cannot predict or control. The combination of both seeds through HMAC-SHA256 produces a deterministic result that neither party can manipulate alone.
+          </div>
+        </details>
+
+        <details class="faq-item glass rounded-xl overflow-hidden">
+          <summary class="px-6 py-4 flex items-center text-sm font-medium text-white">
+            What if I don't set a client seed?
+          </summary>
+          <div class="px-6 pb-5 pl-16 text-sm text-gray-400 leading-relaxed">
+            We generate a cryptographically secure random client seed for you automatically. You can view it in your rip history at any time. However, for maximum trust, we encourage you to set your own client seed — this way you know for certain that we had no influence over it.
+          </div>
+        </details>
+
+        <details class="faq-item glass rounded-xl overflow-hidden">
+          <summary class="px-6 py-4 flex items-center text-sm font-medium text-white">
+            What is a nonce?
+          </summary>
+          <div class="px-6 pb-5 pl-16 text-sm text-gray-400 leading-relaxed">
+            A nonce is a counter that increments with each rip you perform using the same server seed and client seed pair. It ensures that even with the same seeds, every rip produces a unique result. Your nonce starts at 0 and goes up by 1 with each subsequent rip.
+          </div>
+        </details>
+
+        <details class="faq-item glass rounded-xl overflow-hidden">
+          <summary class="px-6 py-4 flex items-center text-sm font-medium text-white">
+            Can I verify old rips?
+          </summary>
+          <div class="px-6 pb-5 pl-16 text-sm text-gray-400 leading-relaxed">
+            <strong class="text-white">Yes.</strong> All seed data — server seed, client seed, and nonce — is permanently stored and available in your account under Rip History. You can verify any past rip at any time using the verification tool above, or with any independent HMAC-SHA256 calculator.
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- Footer Note -->
+    <div class="text-center pb-8">
+      <div class="glass rounded-xl p-6 max-w-2xl mx-auto">
+        <div class="flex items-center justify-center gap-3 mb-3">
+          <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span class="text-sm font-semibold text-white">Cryptographic Guarantee</span>
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed">
+          Our provably fair system is based on the same cryptographic principles used by regulated online casinos. The math doesn't lie.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // HMAC-SHA256 using Web Crypto API
+    async function hmacSHA256(key, message) {
+      const encoder = new TextEncoder();
+      const keyData = encoder.encode(key);
+      const msgData = encoder.encode(message);
+
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        keyData,
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+      );
+
+      const signature = await crypto.subtle.sign('HMAC', cryptoKey, msgData);
+      const hashArray = Array.from(new Uint8Array(signature));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      return hashHex;
+    }
+
+    function hashToNumber(hash) {
+      // Take first 8 hex chars (4 bytes) and convert to number, mod 10000
+      const hex = hash.substring(0, 8);
+      const num = parseInt(hex, 16);
+      return num % 10000;
+    }
+
+    function getTier(num) {
+      if (num <= 8299) return { tier: 'Common', color: 'text-gray-400', bg: 'bg-gray-700/50', border: 'border-gray-600/30', range: '0–8299 (83% probability)' };
+      if (num <= 9499) return { tier: 'Rare', color: 'text-accent', bg: 'bg-accent/10', border: 'border-accent/30', range: '8300–9499 (12% probability)' };
+      if (num <= 9899) return { tier: 'Ultra Rare', color: 'text-purple', bg: 'bg-purple/10', border: 'border-purple/30', range: '9500–9899 (4% probability)' };
+      return { tier: 'Chase / Legendary', color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', range: '9900–9999 (1% probability)' };
+    }
+
+    // Verify button handler
+    document.getElementById('verify-btn').addEventListener('click', async () => {
+      const serverSeed = document.getElementById('server-seed').value.trim();
+      const clientSeed = document.getElementById('client-seed').value.trim();
+      const nonce = document.getElementById('nonce').value.trim();
+
+      if (!serverSeed || !clientSeed || nonce === '') {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      const message = clientSeed + ':' + nonce;
+      const hash = await hmacSHA256(serverSeed, message);
+      const resultNum = hashToNumber(hash);
+      const tier = getTier(resultNum);
+
+      document.getElementById('result-hash').textContent = hash;
+      document.getElementById('result-number').textContent = resultNum;
+      document.getElementById('result-tier').textContent = tier.tier;
+      document.getElementById('result-tier').className = 'text-2xl font-bold ' + tier.color;
+      document.getElementById('result-range').textContent = 'Range: ' + tier.range;
+      document.getElementById('verify-results').classList.remove('hidden');
+
+      // Smooth scroll to results
+      document.getElementById('verify-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // Fill verification tool from history table
+    function fillVerify(serverSeed, clientSeed, nonce) {
+      document.getElementById('server-seed').value = serverSeed;
+      document.getElementById('client-seed').value = clientSeed;
+      document.getElementById('nonce').value = nonce;
+
+      // Scroll to verify tool
+      document.getElementById('verify-tool').scrollIntoView({ behavior: 'smooth' });
+
+      // Auto-click verify after a short delay
+      setTimeout(() => {
+        document.getElementById('verify-btn').click();
+      }, 400);
+    }
+
+    // Compute results for history table on page load
+    async function populateHistoryResults() {
+      const rows = [
+        { server: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6', client: 'my-lucky-seed-2026', nonce: 1 },
+        { server: 'f7e8d9c0b1a2f3e4d5c6b7a8f9e0d1c2', client: 'collector_alpha', nonce: 7 },
+        { server: '9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d', client: 'ripbox-fan-99', nonce: 3 },
+        { server: '3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f', client: 'card-master-x', nonce: 12 },
+        { server: 'b5a4c3d2e1f0b6a5c4d3e2f1b7a6c5d4', client: 'my-lucky-seed-2026', nonce: 2 },
+      ];
+
+      const tbody = document.getElementById('history-table');
+      const trs = tbody.querySelectorAll('tr');
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const hash = await hmacSHA256(r.server, r.client + ':' + r.nonce);
+        const num = hashToNumber(hash);
+        const tier = getTier(num);
+
+        // Update result column
+        const resultCell = trs[i].querySelectorAll('td')[4];
+        resultCell.textContent = num;
+
+        // Update outcome badge
+        const outcomeCell = trs[i].querySelectorAll('td')[5];
+        const badgeClasses = {
+          'Common': 'bg-gray-700/50 text-gray-400',
+          'Rare': 'bg-accent/10 text-accent',
+          'Ultra Rare': 'bg-purple/10 text-purple',
+          'Chase / Legendary': 'bg-warning/10 text-warning',
+        };
+        outcomeCell.innerHTML = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClasses[tier.tier]}">${tier.tier}</span>`;
+      }
+    }
+
+    // Run on load
+    populateHistoryResults();
+
+    // Auto-verify with default values on load
+    document.getElementById('verify-btn').click();
+  </script>
+
+</body>
+</html>

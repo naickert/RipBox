@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RipBox — Rip. Reveal. Win Real Cards.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0a0a0f',
+                            card: '#12121a',
+                            border: '#1e1e2e',
+                        },
+                        accent: {
+                            cyan: '#00e5ff',
+                            purple: '#7c3aed',
+                        },
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* ---- Base ---- */
+        body {
+            background-color: #0a0a0f;
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        /* ---- Animated Grid Background ---- */
+        .hero-bg {
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridPulse 8s ease-in-out infinite;
+        }
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0,229,255,0.08) 0%, rgba(124,58,237,0.04) 40%, transparent 70%);
+        }
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* ---- Floating Particles ---- */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #00e5ff;
+            opacity: 0;
+            animation: particleFloat linear infinite;
+        }
+        @keyframes particleFloat {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            10% { opacity: 0.6; transform: scale(1); }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-800px) scale(0); opacity: 0; }
+        }
+
+        /* ---- Floating Cards Animation ---- */
+        .float-card {
+            animation: floatCard 6s ease-in-out infinite;
+        }
+        .float-card-delay {
+            animation: floatCard 6s ease-in-out infinite;
+            animation-delay: -2s;
+        }
+        .float-card-delay-2 {
+            animation: floatCard 6s ease-in-out infinite;
+            animation-delay: -4s;
+        }
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            33% { transform: translateY(-15px) rotate(1deg); }
+            66% { transform: translateY(-8px) rotate(-1deg); }
+        }
+
+        /* ---- Glow Effects ---- */
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(0,229,255,0.15), 0 0 60px rgba(0,229,255,0.05);
+        }
+        .glow-cyan-hover:hover {
+            box-shadow: 0 0 30px rgba(0,229,255,0.3), 0 0 80px rgba(0,229,255,0.1);
+        }
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(124,58,237,0.15), 0 0 60px rgba(124,58,237,0.05);
+        }
+        .glow-gold {
+            box-shadow: 0 0 20px rgba(245,158,11,0.2), 0 0 60px rgba(245,158,11,0.05);
+        }
+
+        /* ---- Glass Morphism ---- */
+        .glass {
+            background: rgba(18, 18, 26, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(30, 30, 46, 0.8);
+        }
+        .glass-strong {
+            background: rgba(18, 18, 26, 0.85);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(30, 30, 46, 0.9);
+        }
+
+        /* ---- Holographic Shimmer ---- */
+        .holo-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .holo-shimmer::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: linear-gradient(
+                135deg,
+                transparent 20%,
+                rgba(0,229,255,0.1) 30%,
+                rgba(124,58,237,0.15) 40%,
+                rgba(0,229,255,0.1) 50%,
+                transparent 60%
+            );
+            background-size: 300% 300%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 0;
+        }
+        .holo-shimmer:hover::before {
+            opacity: 1;
+            animation: shimmer 3s linear infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        /* ---- Pack Card Hover Border ---- */
+        .pack-card {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .pack-card::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, transparent, transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            transition: background 0.4s ease;
+            pointer-events: none;
+        }
+        .pack-bronze:hover::after { background: linear-gradient(135deg, #cd7f32, #f59e0b, #cd7f32); }
+        .pack-silver:hover::after { background: linear-gradient(135deg, #94a3b8, #e2e8f0, #94a3b8); }
+        .pack-gold:hover::after { background: linear-gradient(135deg, #f59e0b, #fbbf24, #f59e0b); }
+
+        .pack-bronze:hover { box-shadow: 0 0 40px rgba(205,127,50,0.15); transform: translateY(-8px); }
+        .pack-silver:hover { box-shadow: 0 0 40px rgba(148,163,184,0.2); transform: translateY(-8px); }
+        .pack-gold:hover { box-shadow: 0 0 40px rgba(245,158,11,0.2); transform: translateY(-8px); }
+
+        /* ---- How it works line connector ---- */
+        .step-connector {
+            position: relative;
+        }
+        .step-connector::after {
+            content: '';
+            position: absolute;
+            top: 32px;
+            left: calc(50% + 40px);
+            width: calc(100% - 80px);
+            height: 2px;
+            background: linear-gradient(90deg, #00e5ff, #7c3aed);
+            opacity: 0.3;
+        }
+        @media (max-width: 768px) {
+            .step-connector::after { display: none; }
+        }
+
+        /* ---- Live Feed ---- */
+        .feed-item {
+            animation: feedSlide 0.6s ease-out forwards;
+        }
+        @keyframes feedSlide {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ---- Counter animation ---- */
+        .count-up {
+            transition: all 0.3s ease;
+        }
+
+        /* ---- Scroll reveal ---- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ---- CTA Button pulse ---- */
+        .btn-pulse {
+            animation: btnPulse 3s ease-in-out infinite;
+        }
+        @keyframes btnPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,255,0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(0,229,255,0); }
+        }
+
+        /* ---- Scrollbar ---- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #1e1e2e; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2a2a3e; }
+
+        /* ---- Nav mobile menu ---- */
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .mobile-menu.open {
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ========== NAVIGATION ========== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-strong">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-2 group">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-accent-cyan to-accent-purple flex items-center justify-center text-white font-black text-sm group-hover:shadow-lg group-hover:shadow-accent-cyan/20 transition-shadow">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 8V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/>
+                            <path d="M1 6h22"/>
+                            <path d="M7 6V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/>
+                            <path d="M12 11v5"/>
+                            <path d="M9.5 13.5 12 11l2.5 2.5"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight text-white">Rip<span class="text-accent-cyan">Box</span></span>
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-sm font-medium text-accent-cyan hover:text-white transition-colors">Home</a>
+                    <a href="packs.html" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Packs</a>
+                    <a href="collection.html" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">My Collection</a>
+                    <a href="fair.html" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Provably Fair</a>
+                </div>
+
+                <!-- Desktop CTA -->
+                <div class="hidden md:flex items-center gap-4">
+                    <a href="#" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Login</a>
+                    <a href="#" class="px-5 py-2 bg-accent-cyan text-dark-bg text-sm font-bold rounded-lg hover:bg-white transition-all duration-200 hover:shadow-lg hover:shadow-accent-cyan/20">Sign Up</a>
+                </div>
+
+                <!-- Mobile Hamburger -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-dark-card transition-colors" aria-label="Toggle menu">
+                    <svg id="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                    <svg id="close-icon" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                        <line x1="6" y1="18" x2="18" y2="6"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="mobile-menu md:hidden">
+                <div class="pb-4 pt-2 space-y-1 border-t border-dark-border">
+                    <a href="index.html" class="block px-3 py-2 rounded-lg text-sm font-medium text-accent-cyan bg-dark-card">Home</a>
+                    <a href="packs.html" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-dark-card transition-colors">Packs</a>
+                    <a href="collection.html" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-dark-card transition-colors">My Collection</a>
+                    <a href="fair.html" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-dark-card transition-colors">Provably Fair</a>
+                    <div class="pt-3 flex gap-3 px-3">
+                        <a href="#" class="flex-1 text-center py-2 text-sm font-medium text-gray-400 border border-dark-border rounded-lg hover:text-white transition-colors">Login</a>
+                        <a href="#" class="flex-1 text-center py-2 bg-accent-cyan text-dark-bg text-sm font-bold rounded-lg">Sign Up</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== HERO SECTION ========== -->
+    <section class="hero-bg min-h-screen flex items-center relative pt-16">
+        <!-- Particles container -->
+        <div id="particles" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Left: Copy -->
+                <div class="text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-cyan/10 border border-accent-cyan/20 text-accent-cyan text-xs font-semibold tracking-wide mb-6">
+                        <span class="w-2 h-2 rounded-full bg-accent-cyan animate-pulse"></span>
+                        LIVE NOW — PACKS AVAILABLE
+                    </div>
+                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.05] mb-6">
+                        Rip. Reveal.<br>
+                        <span class="bg-gradient-to-r from-accent-cyan to-accent-purple bg-clip-text text-transparent">Win Real Cards.</span>
+                    </h1>
+                    <p class="text-lg sm:text-xl text-gray-400 max-w-lg mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Buy mystery packs. Watch the reveal. Get real trading cards shipped — or cash out instantly. Every rip is <span class="text-white font-medium">provably fair</span>.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start mb-10">
+                        <a href="packs.html" class="btn-pulse w-full sm:w-auto px-8 py-4 bg-accent-cyan text-dark-bg font-bold text-lg rounded-xl hover:bg-white transition-all duration-300 hover:shadow-xl hover:shadow-accent-cyan/20 text-center">
+                            Start Ripping
+                        </a>
+                        <a href="#how-it-works" class="w-full sm:w-auto px-8 py-4 border border-dark-border text-white font-semibold text-lg rounded-xl hover:border-accent-cyan/50 hover:bg-accent-cyan/5 transition-all duration-300 text-center">
+                            How It Works
+                        </a>
+                    </div>
+                    <!-- Payout Counter -->
+                    <div class="flex items-center gap-3 justify-center lg:justify-start">
+                        <div class="flex -space-x-2">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 border-2 border-dark-bg flex items-center justify-center text-xs font-bold">J</div>
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-400 to-violet-600 border-2 border-dark-bg flex items-center justify-center text-xs font-bold">S</div>
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 border-2 border-dark-bg flex items-center justify-center text-xs font-bold">M</div>
+                        </div>
+                        <p class="text-sm text-gray-400">
+                            Over <span id="hero-counter" class="text-white font-bold text-lg">$0</span> paid out to collectors
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Floating Cards -->
+                <div class="hidden lg:flex justify-center items-center relative h-[500px]">
+                    <!-- Card 1 -->
+                    <div class="float-card absolute top-8 left-8 w-48 h-64 rounded-2xl bg-gradient-to-br from-yellow-500/20 to-orange-600/20 border border-yellow-500/20 p-4 flex flex-col justify-between shadow-2xl">
+                        <div class="text-3xl">&#9889;</div>
+                        <div>
+                            <div class="w-full h-24 rounded-lg bg-gradient-to-br from-yellow-500/30 to-orange-500/30 mb-3"></div>
+                            <div class="text-xs text-yellow-400 font-semibold">CHARIZARD VMAX</div>
+                            <div class="text-xs text-gray-500">PSA 9 Mint</div>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="float-card-delay absolute top-24 right-4 w-44 h-60 rounded-2xl bg-gradient-to-br from-accent-cyan/20 to-blue-600/20 border border-accent-cyan/20 p-4 flex flex-col justify-between shadow-2xl">
+                        <div class="text-3xl">&#127183;</div>
+                        <div>
+                            <div class="w-full h-20 rounded-lg bg-gradient-to-br from-accent-cyan/30 to-blue-500/30 mb-3"></div>
+                            <div class="text-xs text-accent-cyan font-semibold">LUKA DONCIC RC</div>
+                            <div class="text-xs text-gray-500">BGS 9.5</div>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="float-card-delay-2 absolute bottom-12 left-20 w-40 h-56 rounded-2xl bg-gradient-to-br from-accent-purple/20 to-pink-600/20 border border-accent-purple/20 p-4 flex flex-col justify-between shadow-2xl">
+                        <div class="text-3xl">&#128142;</div>
+                        <div>
+                            <div class="w-full h-18 rounded-lg bg-gradient-to-br from-accent-purple/30 to-pink-500/30 mb-3"></div>
+                            <div class="text-xs text-accent-purple font-semibold">PIKACHU GOLD</div>
+                            <div class="text-xs text-gray-500">CGC 10</div>
+                        </div>
+                    </div>
+                    <!-- Glow orb -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-accent-cyan/5 rounded-full blur-3xl"></div>
+                    <div class="absolute top-1/3 left-1/3 w-48 h-48 bg-accent-purple/5 rounded-full blur-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FEATURED PACKS ========== -->
+    <section class="relative py-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl sm:text-5xl font-black text-white mb-4">Choose Your Pack</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">Every pack is guaranteed to contain items worth at least the purchase price. No duds. Ever.</p>
+            </div>
+
+            <!-- Pack Cards -->
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+
+                <!-- Bronze Pack -->
+                <div class="reveal reveal-delay-1 pack-card pack-bronze holo-shimmer glass rounded-2xl p-8 flex flex-col">
+                    <div class="relative z-10 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="px-3 py-1 rounded-full bg-orange-500/10 text-orange-400 text-xs font-bold tracking-wide border border-orange-500/20">BRONZE</span>
+                            <span class="text-3xl font-black text-white">$10</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Starter Rip</h3>
+                        <p class="text-gray-400 text-sm mb-6 leading-relaxed">Perfect for newcomers. One sealed booster pack plus one common card. Guaranteed $10+ value.</p>
+                        <ul class="space-y-3 mb-8 flex-1">
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                1 Sealed Booster Pack
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                1 Common Card
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                Guaranteed $10+ Value
+                            </li>
+                        </ul>
+                        <a href="packs.html" class="block w-full py-3.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-center rounded-xl hover:opacity-90 transition-opacity">
+                            Rip Now
+                        </a>
+                        <a href="#" class="block text-center text-sm text-gray-500 hover:text-gray-300 mt-3 transition-colors">View Odds</a>
+                    </div>
+                </div>
+
+                <!-- Silver Pack -->
+                <div class="reveal reveal-delay-2 pack-card pack-silver holo-shimmer glass rounded-2xl p-8 flex flex-col ring-1 ring-gray-500/20 scale-[1.02]">
+                    <div class="relative z-10 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-slate-400/10 text-slate-300 text-xs font-bold tracking-wide border border-slate-400/20">SILVER</span>
+                                <span class="px-2 py-0.5 rounded-full bg-accent-cyan/10 text-accent-cyan text-[10px] font-bold">POPULAR</span>
+                            </div>
+                            <span class="text-3xl font-black text-white">$25</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Collector's Rip</h3>
+                        <p class="text-gray-400 text-sm mb-6 leading-relaxed">The sweet spot. One booster, one graded card, and a 15% chance at a rare pull. Guaranteed $25+ value.</p>
+                        <ul class="space-y-3 mb-8 flex-1">
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                1 Sealed Booster Pack
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                1 Graded Card
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                15% Rare Chance
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                Guaranteed $25+ Value
+                            </li>
+                        </ul>
+                        <a href="packs.html" class="block w-full py-3.5 bg-gradient-to-r from-accent-cyan to-blue-500 text-dark-bg font-bold text-center rounded-xl hover:opacity-90 transition-opacity">
+                            Rip Now
+                        </a>
+                        <a href="#" class="block text-center text-sm text-gray-500 hover:text-gray-300 mt-3 transition-colors">View Odds</a>
+                    </div>
+                </div>
+
+                <!-- Gold Pack -->
+                <div class="reveal reveal-delay-3 pack-card pack-gold holo-shimmer glass rounded-2xl p-8 flex flex-col">
+                    <div class="relative z-10 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="px-3 py-1 rounded-full bg-yellow-500/10 text-yellow-400 text-xs font-bold tracking-wide border border-yellow-500/20">GOLD</span>
+                            <span class="text-3xl font-black text-white">$50</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Premium Rip</h3>
+                        <p class="text-gray-400 text-sm mb-6 leading-relaxed">Go big. Two boosters, one graded card, a bonus slot, and chase cards worth up to $500. Guaranteed $50+ value.</p>
+                        <ul class="space-y-3 mb-8 flex-1">
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                2 Sealed Booster Packs
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                1 Graded Card
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                Bonus Slot
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-warning flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                Chase Cards up to $500
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <svg class="w-4 h-4 text-success flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                Guaranteed $50+ Value
+                            </li>
+                        </ul>
+                        <a href="packs.html" class="block w-full py-3.5 bg-gradient-to-r from-yellow-500 to-amber-400 text-dark-bg font-bold text-center rounded-xl hover:opacity-90 transition-opacity">
+                            Rip Now
+                        </a>
+                        <a href="#" class="block text-center text-sm text-gray-500 hover:text-gray-300 mt-3 transition-colors">View Odds</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== HOW IT WORKS ========== -->
+    <section id="how-it-works" class="relative py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl sm:text-5xl font-black text-white mb-4">How It Works</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">Four simple steps from pack to collection. Ship your cards or cash out instantly.</p>
+            </div>
+
+            <!-- Steps -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
+                <!-- Step 1 -->
+                <div class="reveal reveal-delay-1 text-center step-connector">
+                    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center text-3xl">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 8V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/>
+                            <path d="M1 6h22"/>
+                            <path d="M7 6V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs font-bold text-accent-cyan mb-2 tracking-widest">STEP 1</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Choose Your Pack</h3>
+                    <p class="text-sm text-gray-400">Pick from Bronze, Silver, or Gold packs at your price point.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="reveal reveal-delay-2 text-center step-connector">
+                    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-accent-purple/10 border border-accent-purple/20 flex items-center justify-center text-3xl">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs font-bold text-accent-purple mb-2 tracking-widest">STEP 2</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Watch the Reveal</h3>
+                    <p class="text-sm text-gray-400">Watch your pack rip live with our animated card reveal experience.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="reveal reveal-delay-3 text-center step-connector">
+                    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-success/10 border border-success/20 flex items-center justify-center text-3xl">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs font-bold text-success mb-2 tracking-widest">STEP 3</div>
+                    <h3 class="text-lg font-bold text-white mb-2">See Your Cards</h3>
+                    <p class="text-sm text-gray-400">Every card is revealed with its verified grade and market value.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="reveal reveal-delay-4 text-center">
+                    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-warning/10 border border-warning/20 flex items-center justify-center text-3xl">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                            <line x1="1" y1="10" x2="23" y2="10"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs font-bold text-warning mb-2 tracking-widest">STEP 4</div>
+                    <h3 class="text-lg font-bold text-white mb-2">Ship or Cash Out</h3>
+                    <p class="text-sm text-gray-400">Get your cards shipped free or cash out instantly at 85-90% value.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== LIVE FEED ========== -->
+    <section class="relative py-24 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-accent-cyan/[0.02] to-transparent"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Section Header -->
+            <div class="text-center mb-12 reveal">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-danger/10 border border-danger/20 text-danger text-xs font-bold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-danger animate-pulse"></span>
+                    LIVE FEED
+                </div>
+                <h2 class="text-4xl sm:text-5xl font-black text-white mb-4">What's Being Ripped Right Now</h2>
+                <p class="text-gray-400 text-lg">Real pulls from real collectors. Updated in real time.</p>
+            </div>
+
+            <!-- Feed Container -->
+            <div class="max-w-3xl mx-auto reveal">
+                <div id="live-feed" class="space-y-3 glass rounded-2xl p-6 max-h-[400px] overflow-hidden relative">
+                </div>
+                <!-- Fade overlay at bottom -->
+                <div class="relative -mt-20 h-20 bg-gradient-to-t from-dark-bg to-transparent pointer-events-none rounded-b-2xl"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== TRUST SECTION ========== -->
+    <section class="relative py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl sm:text-5xl font-black text-white mb-4">Built on Trust</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">Transparent, fair, and designed to protect every collector.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Provably Fair -->
+                <div class="reveal reveal-delay-1 glass rounded-2xl p-8 text-center hover:border-accent-cyan/30 transition-colors glow-cyan-hover">
+                    <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-accent-cyan/10 flex items-center justify-center">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Provably Fair</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4">Every rip is verified with HMAC-SHA256 cryptographic hashing. You can independently verify every result.</p>
+                    <a href="fair.html" class="inline-flex items-center gap-1 text-accent-cyan text-sm font-semibold hover:gap-2 transition-all">
+                        Learn More
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                </div>
+
+                <!-- Guaranteed Value -->
+                <div class="reveal reveal-delay-2 glass rounded-2xl p-8 text-center hover:border-success/30 transition-colors">
+                    <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-success/10 flex items-center justify-center">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Guaranteed Value</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4">Every pack contains items worth at least the purchase price. We guarantee it. No exceptions, no fine print.</p>
+                    <span class="inline-flex items-center gap-1 text-success text-sm font-semibold">
+                        100% Guarantee
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                </div>
+
+                <!-- Instant Cashout -->
+                <div class="reveal reveal-delay-3 glass rounded-2xl p-8 text-center hover:border-warning/30 transition-colors">
+                    <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-warning/10 flex items-center justify-center">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Instant Cashout</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed mb-4">Don't want the card? Cash out at 85-90% of market value instantly. Funds hit your account in minutes.</p>
+                    <span class="inline-flex items-center gap-1 text-warning text-sm font-semibold">
+                        85-90% Value
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== STATS BAR ========== -->
+    <section class="relative py-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-accent-cyan/[0.03] via-accent-purple/[0.03] to-accent-cyan/[0.03]"></div>
+        <div class="absolute inset-0 border-y border-dark-border"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+                <!-- Stat 1 -->
+                <div class="text-center reveal reveal-delay-1">
+                    <div class="text-4xl sm:text-5xl font-black text-white mb-2" data-count="12847" data-prefix="">
+                        <span class="stat-number">0</span>
+                    </div>
+                    <div class="text-sm text-gray-400 font-medium">Packs Ripped</div>
+                </div>
+                <!-- Stat 2 -->
+                <div class="text-center reveal reveal-delay-2">
+                    <div class="text-4xl sm:text-5xl font-black text-accent-cyan mb-2" data-count="487230" data-prefix="$">
+                        <span class="stat-number">$0</span>
+                    </div>
+                    <div class="text-sm text-gray-400 font-medium">Paid Out</div>
+                </div>
+                <!-- Stat 3 -->
+                <div class="text-center reveal reveal-delay-3">
+                    <div class="text-4xl sm:text-5xl font-black text-warning mb-2" data-count="4.8" data-prefix="" data-suffix="&#9733;" data-decimal="true">
+                        <span class="stat-number">0&#9733;</span>
+                    </div>
+                    <div class="text-sm text-gray-400 font-medium">Average Rating</div>
+                </div>
+                <!-- Stat 4 -->
+                <div class="text-center reveal reveal-delay-4">
+                    <div class="text-4xl sm:text-5xl font-black text-success mb-2" data-count="2341" data-prefix="">
+                        <span class="stat-number">0</span>
+                    </div>
+                    <div class="text-sm text-gray-400 font-medium">Cards Shipped</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FINAL CTA ========== -->
+    <section class="relative py-32 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-accent-cyan/[0.04] to-transparent"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 reveal">
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-6 leading-tight">
+                Ready to Rip<br>Your First Pack?
+            </h2>
+            <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">Join thousands of collectors ripping packs every day. Every pack is provably fair and guaranteed value.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="packs.html" class="btn-pulse px-10 py-4 bg-accent-cyan text-dark-bg font-bold text-lg rounded-xl hover:bg-white transition-all duration-300 hover:shadow-xl hover:shadow-accent-cyan/20">
+                    Start Ripping — From $10
+                </a>
+                <a href="fair.html" class="px-10 py-4 border border-dark-border text-white font-semibold text-lg rounded-xl hover:border-accent-cyan/50 hover:bg-accent-cyan/5 transition-all duration-300">
+                    Verify Fairness
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="border-t border-dark-border py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <a href="index.html" class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent-cyan to-accent-purple flex items-center justify-center">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 8V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/>
+                                <path d="M1 6h22"/>
+                                <path d="M7 6V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                        </div>
+                        <span class="text-lg font-extrabold text-white">Rip<span class="text-accent-cyan">Box</span></span>
+                    </a>
+                    <p class="text-sm text-gray-500 leading-relaxed">The premium mystery box platform for trading card collectors. Every rip is provably fair.</p>
+                </div>
+
+                <!-- Platform -->
+                <div>
+                    <h4 class="text-sm font-bold text-white mb-4 tracking-wide">Platform</h4>
+                    <ul class="space-y-3">
+                        <li><a href="packs.html" class="text-sm text-gray-400 hover:text-white transition-colors">Browse Packs</a></li>
+                        <li><a href="collection.html" class="text-sm text-gray-400 hover:text-white transition-colors">My Collection</a></li>
+                        <li><a href="fair.html" class="text-sm text-gray-400 hover:text-white transition-colors">Provably Fair</a></li>
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Cashout</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h4 class="text-sm font-bold text-white mb-4 tracking-wide">Company</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">About</a></li>
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Blog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-sm font-bold text-white mb-4 tracking-wide">Legal</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Responsible Gaming</a></li>
+                        <li><a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Social & Bottom -->
+            <div class="border-t border-dark-border pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-sm text-gray-500 text-center sm:text-left">
+                    &copy; 2026 RipBox. 18+ only. Play responsibly.
+                </div>
+
+                <!-- Social Icons -->
+                <div class="flex items-center gap-4">
+                    <a href="#" class="w-9 h-9 rounded-lg bg-dark-card border border-dark-border flex items-center justify-center hover:border-accent-cyan/30 hover:text-accent-cyan transition-all text-gray-500">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+                    </a>
+                    <a href="#" class="w-9 h-9 rounded-lg bg-dark-card border border-dark-border flex items-center justify-center hover:border-accent-cyan/30 hover:text-accent-cyan transition-all text-gray-500">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="#12121a"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="#12121a" stroke-width="2"/></svg>
+                    </a>
+                    <a href="#" class="w-9 h-9 rounded-lg bg-dark-card border border-dark-border flex items-center justify-center hover:border-accent-cyan/30 hover:text-accent-cyan transition-all text-gray-500">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M21 2H3v20l4-3h14V2zM9 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+                    </a>
+                    <a href="#" class="w-9 h-9 rounded-lg bg-dark-card border border-dark-border flex items-center justify-center hover:border-accent-cyan/30 hover:text-accent-cyan transition-all text-gray-500">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="#12121a"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Age Restriction Notice -->
+            <div class="mt-8 p-4 rounded-xl bg-dark-card border border-dark-border text-center">
+                <p class="text-xs text-gray-500 leading-relaxed">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-danger/20 text-danger text-[10px] font-bold mr-1">18+</span>
+                    RipBox is intended for users aged 18 and older. Mystery packs involve an element of chance. Please play responsibly. If you or someone you know has a problem with compulsive spending, please visit <a href="#" class="text-gray-400 underline hover:text-white">BeGambleAware.org</a> or call 1-800-522-4700.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // ---- Mobile Menu Toggle ----
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const hamburger = document.getElementById('hamburger-icon');
+            const close = document.getElementById('close-icon');
+            menu.classList.toggle('open');
+            hamburger.classList.toggle('hidden');
+            close.classList.toggle('hidden');
+        }
+
+        // ---- Particles ----
+        (function createParticles() {
+            const container = document.getElementById('particles');
+            const count = 20;
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = (60 + Math.random() * 40) + '%';
+                particle.style.animationDuration = (8 + Math.random() * 12) + 's';
+                particle.style.animationDelay = (Math.random() * 10) + 's';
+                particle.style.width = (2 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                if (Math.random() > 0.5) {
+                    particle.style.background = '#7c3aed';
+                }
+                container.appendChild(particle);
+            }
+        })();
+
+        // ---- Hero Counter Animation ----
+        (function heroCounter() {
+            const el = document.getElementById('hero-counter');
+            const target = 487230;
+            const duration = 2500;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(eased * target);
+                el.textContent = '$' + current.toLocaleString();
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            requestAnimationFrame(update);
+        })();
+
+        // ---- Scroll Reveal ----
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ---- Stats Counter Animation ----
+        const statsAnimated = new Set();
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !statsAnimated.has(entry.target)) {
+                    statsAnimated.add(entry.target);
+                    const el = entry.target.querySelector('.stat-number');
+                    const parent = entry.target;
+                    const target = parseFloat(parent.dataset.count);
+                    const prefix = parent.dataset.prefix || '';
+                    const suffix = parent.dataset.suffix || '';
+                    const isDecimal = parent.dataset.decimal === 'true';
+                    const duration = 2000;
+                    const startTime = performance.now();
+
+                    function update(currentTime) {
+                        const elapsed = currentTime - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        let current;
+                        if (isDecimal) {
+                            current = (eased * target).toFixed(1);
+                        } else {
+                            current = Math.floor(eased * target).toLocaleString();
+                        }
+                        el.textContent = prefix + current + suffix;
+                        if (progress < 1) {
+                            requestAnimationFrame(update);
+                        }
+                    }
+                    requestAnimationFrame(update);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('[data-count]').forEach(el => statsObserver.observe(el));
+
+        // ---- Live Feed ----
+        (function liveFeed() {
+            const feedData = [
+                { emoji: '🔥', text: 'Jake just pulled a <strong class="text-warning">PSA 9 Charizard</strong> from a Gold Pack', value: '$340', time: '2s ago' },
+                { emoji: '💎', text: 'Sarah cashed out from a Silver Pack', value: '$52', time: '15s ago' },
+                { emoji: '📦', text: 'Mike shipped a <strong class="text-accent-cyan">BGS 8.5 Luka Doncic</strong> rookie', value: '$128', time: '32s ago' },
+                { emoji: '🔥', text: 'Alex pulled a <strong class="text-warning">1st Edition Holo Blastoise</strong> from a Gold Pack', value: '$520', time: '1m ago' },
+                { emoji: '💰', text: 'Emma cashed out from a Bronze Pack', value: '$14', time: '1m ago' },
+                { emoji: '💎', text: 'Ryan pulled a <strong class="text-accent-purple">PSA 10 Pikachu VMAX</strong> from a Silver Pack', value: '$95', time: '2m ago' },
+                { emoji: '📦', text: 'Olivia shipped a sealed Evolving Skies booster', value: '$18', time: '2m ago' },
+                { emoji: '🔥', text: 'Chris pulled a <strong class="text-warning">BGS 9.5 Ja Morant RC</strong> from a Gold Pack', value: '$275', time: '3m ago' },
+                { emoji: '💰', text: 'Taylor cashed out from a Silver Pack', value: '$31', time: '3m ago' },
+                { emoji: '💎', text: 'Jordan pulled a <strong class="text-accent-cyan">PSA 8 Base Set Venusaur</strong> from a Gold Pack', value: '$185', time: '4m ago' },
+                { emoji: '📦', text: 'Sam shipped 3 cards from a Premium Rip session', value: '$92', time: '5m ago' },
+                { emoji: '🔥', text: 'Morgan hit a <strong class="text-danger">CHASE CARD</strong> — Shadowless Charizard', value: '$1,200', time: '5m ago' },
+                { emoji: '💰', text: 'Casey cashed out from a Gold Pack', value: '$67', time: '6m ago' },
+                { emoji: '💎', text: 'Riley pulled a <strong class="text-accent-purple">CGC 9 Umbreon VMAX Alt Art</strong>', value: '$210', time: '7m ago' },
+                { emoji: '📦', text: 'Devon shipped a graded Trae Young RC', value: '$45', time: '8m ago' },
+            ];
+
+            const container = document.getElementById('live-feed');
+            let index = 0;
+
+            // Initial load
+            for (let i = 0; i < 6; i++) {
+                addFeedItem(feedData[i], false);
+                index++;
+            }
+
+            // Add new items periodically
+            setInterval(() => {
+                const item = feedData[index % feedData.length];
+                addFeedItem(item, true);
+                index++;
+
+                // Remove old items if too many
+                while (container.children.length > 8) {
+                    container.lastChild.remove();
+                }
+            }, 3000);
+
+            function addFeedItem(data, animate) {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-4 py-3 px-4 rounded-xl bg-dark-bg/50 border border-dark-border/50' + (animate ? ' feed-item' : '');
+                div.innerHTML = `
+                    <span class="text-2xl flex-shrink-0">${data.emoji}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-gray-300 truncate">${data.text}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">${data.time}</p>
+                    </div>
+                    <span class="text-sm font-bold text-success flex-shrink-0">${data.value}</span>
+                `;
+                container.insertBefore(div, container.firstChild);
+            }
+        })();
+
+        // ---- Close mobile menu on link click ----
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.remove('open');
+                document.getElementById('hamburger-icon').classList.remove('hidden');
+                document.getElementById('close-icon').classList.add('hidden');
+            });
+        });
+
+        // ---- Navbar background on scroll ----
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 20) {
+                nav.style.borderBottom = '1px solid rgba(30,30,46,0.8)';
+            } else {
+                nav.style.borderBottom = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>

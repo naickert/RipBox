@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RipBox — Rip Your Pack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { bg: '#0a0a0f', card: '#12121a', border: '#1e1e2e' },
+                        accent: { cyan: '#00e5ff', purple: '#7c3aed' },
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    fontFamily: { inter: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a0f; color: #e2e8f0; overflow-x: hidden; }
+
+        /* ===== NAVIGATION ===== */
+        .nav-glass {
+            background: rgba(18, 18, 26, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid #1e1e2e;
+        }
+        .logo-glow { text-shadow: 0 0 20px rgba(0, 229, 255, 0.5), 0 0 40px rgba(0, 229, 255, 0.2); }
+        .nav-link { position: relative; transition: color 0.3s; }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+            background: linear-gradient(90deg, #00e5ff, #7c3aed); transition: width 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link:hover { color: #00e5ff; }
+
+        /* ===== PACK VISUAL ===== */
+        .pack-container { perspective: 1200px; }
+
+        .pack-visual {
+            width: 220px; height: 320px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            border: 2px solid #1e1e2e;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .pack-visual:hover { transform: scale(1.03); }
+
+        .pack-visual::before {
+            content: '';
+            position: absolute; inset: -2px;
+            background: conic-gradient(from 0deg, #00e5ff, #7c3aed, #00e5ff);
+            border-radius: 18px; z-index: -1;
+            animation: packBorderSpin 4s linear infinite;
+        }
+
+        @keyframes packBorderSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .pack-glow {
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(0,229,255,0.15) 0%, transparent 70%);
+            animation: packPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes packPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .pack-inner-pattern {
+            position: absolute; inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(124,58,237,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0,229,255,0.2) 0%, transparent 50%);
+        }
+
+        .pack-logo-mark {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            font-size: 48px; font-weight: 900;
+            background: linear-gradient(135deg, #00e5ff, #7c3aed);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; text-shadow: none;
+            letter-spacing: -2px;
+        }
+
+        .pack-question-marks {
+            position: absolute; inset: 0; overflow: hidden;
+        }
+        .pack-question-marks span {
+            position: absolute; font-size: 24px; font-weight: 800; color: rgba(255,255,255,0.05);
+        }
+
+        /* ===== RIP BUTTON ===== */
+        .rip-button {
+            background: linear-gradient(135deg, #00e5ff, #00b8d4);
+            color: #0a0a0f; font-weight: 800; font-size: 1.25rem;
+            padding: 16px 48px; border-radius: 16px; border: none;
+            cursor: pointer; position: relative; overflow: hidden;
+            transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .rip-button::before {
+            content: ''; position: absolute; inset: -3px;
+            background: linear-gradient(135deg, #00e5ff, #7c3aed, #00e5ff);
+            border-radius: 19px; z-index: -1;
+            animation: ripButtonGlow 2s ease-in-out infinite;
+        }
+        .rip-button::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+            animation: ripButtonShine 3s ease-in-out infinite;
+        }
+        @keyframes ripButtonGlow {
+            0%, 100% { filter: blur(8px); opacity: 0.6; }
+            50% { filter: blur(16px); opacity: 1; }
+        }
+        @keyframes ripButtonShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        .rip-button:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0,229,255,0.5); }
+        .rip-button:active { transform: scale(0.98); }
+
+        /* ===== PACK SHAKE ANIMATION ===== */
+        @keyframes packShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-8px, -4px) rotate(-3deg); }
+            20% { transform: translate(8px, 2px) rotate(3deg); }
+            30% { transform: translate(-6px, 4px) rotate(-2deg); }
+            40% { transform: translate(6px, -2px) rotate(2deg); }
+            50% { transform: translate(-10px, 0) rotate(-4deg); }
+            60% { transform: translate(10px, 2px) rotate(4deg); }
+            70% { transform: translate(-8px, -4px) rotate(-3deg); }
+            80% { transform: translate(8px, 4px) rotate(3deg); }
+            90% { transform: translate(-4px, -2px) rotate(-1deg); }
+        }
+        .pack-shaking {
+            animation: packShake 0.1s ease-in-out infinite;
+        }
+
+        /* ===== PACK RIP ANIMATION ===== */
+        .pack-rip-left {
+            animation: ripLeft 0.6s ease-out forwards;
+        }
+        .pack-rip-right {
+            animation: ripRight 0.6s ease-out forwards;
+        }
+
+        @keyframes ripLeft {
+            0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateX(-200px) rotate(-25deg); opacity: 0; }
+        }
+        @keyframes ripRight {
+            0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateX(200px) rotate(25deg); opacity: 0; }
+        }
+
+        /* ===== SCREEN FLASH ===== */
+        .screen-flash {
+            position: fixed; inset: 0; z-index: 100; pointer-events: none;
+            background: radial-gradient(ellipse at center, rgba(0,229,255,0.8), rgba(255,255,255,0.6));
+            animation: flashAnim 0.4s ease-out forwards;
+        }
+        @keyframes flashAnim {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* ===== CAMERA SHAKE ===== */
+        @keyframes cameraShake {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5px, -3px); }
+            20% { transform: translate(5px, 3px); }
+            30% { transform: translate(-3px, 5px); }
+            40% { transform: translate(3px, -5px); }
+            50% { transform: translate(-5px, 2px); }
+            60% { transform: translate(5px, -2px); }
+            70% { transform: translate(-2px, 5px); }
+            80% { transform: translate(2px, -3px); }
+            90% { transform: translate(-3px, 3px); }
+        }
+        .camera-shake {
+            animation: cameraShake 0.5s ease-in-out;
+        }
+
+        /* ===== ULTRA RARE SCREEN SHAKE ===== */
+        @keyframes ultraShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-8px, -5px) rotate(-1deg); }
+            20% { transform: translate(8px, 5px) rotate(1deg); }
+            30% { transform: translate(-5px, 8px) rotate(-0.5deg); }
+            40% { transform: translate(5px, -8px) rotate(0.5deg); }
+            50% { transform: translate(-10px, 3px) rotate(-1.5deg); }
+            60% { transform: translate(10px, -3px) rotate(1.5deg); }
+            70% { transform: translate(-3px, 8px) rotate(-0.5deg); }
+            80% { transform: translate(3px, -5px) rotate(0.5deg); }
+            90% { transform: translate(-5px, 5px) rotate(-1deg); }
+        }
+
+        /* ===== PARTICLES ===== */
+        .particle {
+            position: absolute; border-radius: 50%; pointer-events: none;
+        }
+        @keyframes particleBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* ===== CARD FLIP ===== */
+        .card-wrapper { perspective: 1000px; }
+
+        .card-inner {
+            width: 200px; height: 280px;
+            position: relative; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .card-inner.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute; inset: 0;
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            border-radius: 12px; overflow: hidden;
+        }
+
+        .card-front { transform: rotateY(180deg); }
+
+        .card-back {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 2px solid #1e1e2e;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+        }
+
+        .card-back-pattern {
+            position: absolute; inset: 0;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(0,229,255,0.03) 0px, rgba(0,229,255,0.03) 2px, transparent 2px, transparent 20px),
+                repeating-linear-gradient(-45deg, rgba(124,58,237,0.03) 0px, rgba(124,58,237,0.03) 2px, transparent 2px, transparent 20px);
+        }
+
+        .card-back-logo {
+            font-size: 28px; font-weight: 900;
+            background: linear-gradient(135deg, #00e5ff, #7c3aed);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; z-index: 1;
+        }
+        .card-back-question {
+            font-size: 60px; font-weight: 900; color: rgba(255,255,255,0.1);
+            position: absolute; z-index: 0;
+        }
+
+        /* Card glow effects */
+        .card-glow-common { box-shadow: 0 0 20px rgba(200,200,220,0.4), 0 0 40px rgba(200,200,220,0.2); }
+        .card-glow-uncommon { box-shadow: 0 0 20px rgba(16,185,129,0.5), 0 0 40px rgba(16,185,129,0.3), 0 0 60px rgba(16,185,129,0.1); }
+        .card-glow-rare { box-shadow: 0 0 25px rgba(124,58,237,0.6), 0 0 50px rgba(124,58,237,0.3), 0 0 80px rgba(124,58,237,0.15); }
+        .card-glow-ultra { box-shadow: 0 0 30px rgba(245,158,11,0.6), 0 0 60px rgba(245,158,11,0.3), 0 0 100px rgba(245,158,11,0.15); }
+
+        @keyframes rainbowGlow {
+            0% { box-shadow: 0 0 30px rgba(255,0,0,0.6), 0 0 60px rgba(255,0,0,0.3); }
+            17% { box-shadow: 0 0 30px rgba(255,165,0,0.6), 0 0 60px rgba(255,165,0,0.3); }
+            33% { box-shadow: 0 0 30px rgba(255,255,0,0.6), 0 0 60px rgba(255,255,0,0.3); }
+            50% { box-shadow: 0 0 30px rgba(0,255,0,0.6), 0 0 60px rgba(0,255,0,0.3); }
+            67% { box-shadow: 0 0 30px rgba(0,0,255,0.6), 0 0 60px rgba(0,0,255,0.3); }
+            83% { box-shadow: 0 0 30px rgba(148,0,211,0.6), 0 0 60px rgba(148,0,211,0.3); }
+            100% { box-shadow: 0 0 30px rgba(255,0,0,0.6), 0 0 60px rgba(255,0,0,0.3); }
+        }
+        .card-glow-legendary { animation: rainbowGlow 2s linear infinite; }
+
+        /* ===== CARD FRONT STYLES ===== */
+        .card-front-inner {
+            width: 100%; height: 100%;
+            background: linear-gradient(180deg, #12121a, #1a1a2e);
+            border: 2px solid #1e1e2e;
+            border-radius: 12px;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .card-image-area {
+            flex: 1; position: relative; overflow: hidden;
+        }
+        .card-info-area {
+            padding: 10px 12px;
+            background: rgba(10,10,15,0.9);
+            border-top: 1px solid #1e1e2e;
+        }
+
+        /* Rarity badges */
+        .badge-common { background: rgba(200,200,220,0.15); color: #c8c8dc; border: 1px solid rgba(200,200,220,0.3); }
+        .badge-uncommon { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+        .badge-rare { background: rgba(124,58,237,0.15); color: #7c3aed; border: 1px solid rgba(124,58,237,0.3); }
+        .badge-ultra { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+        .badge-legendary { background: linear-gradient(135deg, rgba(255,0,0,0.15), rgba(0,0,255,0.15)); color: #ff6b6b; border: 1px solid rgba(255,100,100,0.3); }
+
+        /* ===== SUMMARY PANEL ===== */
+        .summary-panel {
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp {
+            0% { transform: translateY(60px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ===== CONFETTI ===== */
+        .confetti-piece {
+            position: fixed; width: 10px; height: 10px;
+            top: -20px; z-index: 200; pointer-events: none;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            75% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg) scale(0.5); opacity: 0; }
+        }
+
+        /* ===== MEGA PULL TEXT ===== */
+        .mega-pull-text {
+            font-size: 3rem; font-weight: 900; text-align: center;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff);
+            background-size: 400% 400%;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: megaPullGradient 2s ease-in-out infinite;
+            text-shadow: none;
+        }
+        @keyframes megaPullGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ===== CELEBRATION OVERLAY ===== */
+        .celebration-overlay {
+            position: fixed; inset: 0; z-index: 150;
+            background: rgba(10,10,15,0.85);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        .celebration-content {
+            animation: celebBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes celebBounce {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ===== STAGE TRANSITIONS ===== */
+        .stage { display: none; }
+        .stage.active { display: block; }
+        .stage-fade-in { animation: stageFadeIn 0.5s ease-out; }
+        @keyframes stageFadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== PROVABLY FAIR SEED BOX ===== */
+        .seed-box {
+            background: rgba(18, 18, 26, 0.6);
+            border: 1px solid #1e1e2e;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        .seed-input {
+            background: #0a0a0f; border: 1px solid #1e1e2e; color: #e2e8f0;
+            border-radius: 8px; padding: 8px 12px; font-family: 'Inter', monospace;
+            font-size: 0.85rem; width: 100%; transition: border-color 0.3s;
+        }
+        .seed-input:focus { outline: none; border-color: #00e5ff; }
+
+        .copy-btn {
+            background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3);
+            color: #00e5ff; border-radius: 6px; padding: 6px 12px; cursor: pointer;
+            font-size: 0.75rem; transition: all 0.3s; white-space: nowrap;
+        }
+        .copy-btn:hover { background: rgba(0,229,255,0.2); }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: rgba(18, 18, 26, 0.7);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid #1e1e2e;
+            border-radius: 16px;
+        }
+
+        /* ===== FLIP BUTTON ===== */
+        .flip-btn {
+            background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(124,58,237,0.15));
+            border: 1px solid rgba(0,229,255,0.3);
+            color: #00e5ff; border-radius: 8px; padding: 8px 20px; cursor: pointer;
+            font-weight: 600; font-size: 0.85rem; transition: all 0.3s;
+        }
+        .flip-btn:hover { background: linear-gradient(135deg, rgba(0,229,255,0.25), rgba(124,58,237,0.25)); transform: scale(1.05); }
+        .flip-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        /* ===== ACTION BUTTONS ===== */
+        .btn-cashout {
+            background: linear-gradient(135deg, #00e5ff, #00b8d4);
+            color: #0a0a0f; font-weight: 700; border: none; border-radius: 10px;
+            padding: 10px 20px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-cashout:hover { transform: scale(1.03); box-shadow: 0 0 20px rgba(0,229,255,0.4); }
+
+        .btn-ship {
+            background: transparent; border: 1px solid #1e1e2e; color: #e2e8f0;
+            font-weight: 600; border-radius: 10px; padding: 10px 20px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-ship:hover { border-color: #00e5ff; color: #00e5ff; }
+
+        .btn-cashout-all {
+            background: linear-gradient(135deg, #00e5ff, #00b8d4);
+            color: #0a0a0f; font-weight: 800; border: none; border-radius: 14px;
+            padding: 16px 40px; cursor: pointer; font-size: 1.1rem; transition: all 0.3s;
+        }
+        .btn-cashout-all:hover { transform: scale(1.03); box-shadow: 0 0 30px rgba(0,229,255,0.5); }
+
+        .btn-ship-all {
+            background: transparent; border: 2px solid #1e1e2e; color: #e2e8f0;
+            font-weight: 700; border-radius: 14px; padding: 14px 40px; cursor: pointer;
+            font-size: 1.05rem; transition: all 0.3s;
+        }
+        .btn-ship-all:hover { border-color: #7c3aed; color: #7c3aed; }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #1e1e2e; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2e2e3e; }
+
+        /* ===== MOBILE ===== */
+        @media (max-width: 768px) {
+            .pack-visual { width: 180px; height: 260px; }
+            .card-inner { width: 160px; height: 224px; }
+            .mega-pull-text { font-size: 2rem; }
+            .rip-button { padding: 14px 32px; font-size: 1.1rem; }
+        }
+
+        /* ===== FACE DOWN ENTRANCE ===== */
+        @keyframes cardSlideIn {
+            0% { transform: translateY(100px) scale(0.8); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .card-slide-in {
+            animation: cardSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ===== RESULT CARD GLOW PULSE ===== */
+        @keyframes glowPulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+        .glow-pulse { animation: glowPulse 2s ease-in-out infinite; }
+
+        /* ===== HAMBURGER ===== */
+        .hamburger-line {
+            width: 24px; height: 2px; background: #e2e8f0;
+            transition: all 0.3s; border-radius: 2px;
+        }
+        .hamburger-open .hamburger-line:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger-open .hamburger-line:nth-child(2) { opacity: 0; }
+        .hamburger-open .hamburger-line:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        .mobile-menu {
+            max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out;
+        }
+        .mobile-menu.open { max-height: 300px; }
+
+        /* ===== PARTICLE CONTAINER ===== */
+        #particle-container {
+            position: fixed; inset: 0; pointer-events: none; z-index: 90;
+        }
+
+        /* ===== CELEBRATION DISMISS ===== */
+        .dismiss-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: #e2e8f0; border-radius: 10px; padding: 10px 24px; cursor: pointer;
+            font-weight: 600; transition: all 0.3s;
+        }
+        .dismiss-btn:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- ===== PARTICLE CONTAINER ===== -->
+    <div id="particle-container"></div>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="index.html" class="text-2xl font-black tracking-tight logo-glow" style="color: #00e5ff;">
+                    RipBox
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-sm font-medium text-gray-400">Home</a>
+                    <a href="packs.html" class="nav-link text-sm font-medium text-gray-400">Packs</a>
+                    <a href="collection.html" class="nav-link text-sm font-medium text-gray-400">My Collection</a>
+                    <a href="fair.html" class="nav-link text-sm font-medium text-gray-400">Provably Fair</a>
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="hidden md:flex items-center space-x-3">
+                    <button class="text-sm font-medium text-gray-400 hover:text-white transition-colors px-4 py-2">Login</button>
+                    <button class="text-sm font-semibold px-5 py-2 rounded-lg transition-all hover:scale-105" style="background: linear-gradient(135deg, #00e5ff, #00b8d4); color: #0a0a0f;">
+                        Sign Up
+                    </button>
+                </div>
+
+                <!-- Hamburger -->
+                <button id="hamburger" class="md:hidden flex flex-col space-y-1.5 p-2" onclick="toggleMobileMenu()">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="mobile-menu md:hidden">
+                <div class="py-4 space-y-3 border-t" style="border-color: #1e1e2e;">
+                    <a href="index.html" class="block text-sm font-medium text-gray-400 hover:text-white py-2">Home</a>
+                    <a href="packs.html" class="block text-sm font-medium text-gray-400 hover:text-white py-2">Packs</a>
+                    <a href="collection.html" class="block text-sm font-medium text-gray-400 hover:text-white py-2">My Collection</a>
+                    <a href="fair.html" class="block text-sm font-medium text-gray-400 hover:text-white py-2">Provably Fair</a>
+                    <div class="flex space-x-3 pt-2">
+                        <button class="text-sm font-medium text-gray-400 px-4 py-2">Login</button>
+                        <button class="text-sm font-semibold px-5 py-2 rounded-lg" style="background: linear-gradient(135deg, #00e5ff, #00b8d4); color: #0a0a0f;">Sign Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main id="mainContent" class="pt-24 pb-16 px-4 max-w-5xl mx-auto">
+
+        <!-- ===== STAGE 1: PACK SELECTION CONFIRMATION ===== -->
+        <section id="stage1" class="stage active stage-fade-in">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl sm:text-4xl font-black mb-2">Your Pack is Ready</h1>
+                <p class="text-gray-400">Review your pack details and rip when ready</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row items-center lg:items-start gap-10 justify-center">
+                <!-- Pack Visual -->
+                <div class="pack-container flex-shrink-0">
+                    <div id="packVisual" class="pack-visual">
+                        <div class="pack-glow"></div>
+                        <div class="pack-inner-pattern"></div>
+                        <div class="pack-question-marks">
+                            <span style="top:10%;left:15%;transform:rotate(-15deg);">?</span>
+                            <span style="top:20%;left:70%;transform:rotate(20deg);">?</span>
+                            <span style="top:55%;left:10%;transform:rotate(-10deg);">?</span>
+                            <span style="top:75%;left:75%;transform:rotate(15deg);">?</span>
+                            <span style="top:40%;left:50%;transform:rotate(-5deg);">?</span>
+                            <span style="top:85%;left:30%;transform:rotate(10deg);">?</span>
+                        </div>
+                        <div class="pack-logo-mark">RB</div>
+                    </div>
+                </div>
+
+                <!-- Pack Details -->
+                <div class="flex-1 max-w-md w-full space-y-6">
+                    <!-- Pack Info -->
+                    <div class="glass-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold">Collector's Rip</h2>
+                            <span class="text-2xl font-black" style="color: #00e5ff;">$25</span>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-400">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full" style="background: #00e5ff;"></span>
+                                1 Booster Pack
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full" style="background: #7c3aed;"></span>
+                                1 Graded Card
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full" style="background: #f59e0b;"></span>
+                                15% Rare Chance
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Provably Fair Seeds -->
+                    <div class="seed-box p-5">
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg class="w-4 h-4" style="color: #10b981;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                            <span class="text-sm font-semibold" style="color: #10b981;">Provably Fair</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs text-gray-500 uppercase tracking-wider mb-1 block">Server Seed Hash</label>
+                                <div class="flex items-center gap-2">
+                                    <code class="text-xs text-gray-300 font-mono truncate flex-1" style="background: #0a0a0f; padding: 8px 12px; border-radius: 8px; border: 1px solid #1e1e2e;">
+                                        8f3a2b7c9d1e4f6a8b3c5d7e9f2a4b6c8d1e3f5a7b9c2d4e6f8a1b3c5d7e9f
+                                    </code>
+                                    <button class="copy-btn" onclick="copyToClipboard('8f3a2b7c9d1e4f6a8b3c5d7e9f2a4b6c8d1e3f5a7b9c2d4e6f8a1b3c5d7e9f', this)">Copy</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 uppercase tracking-wider mb-1 block">Client Seed</label>
+                                <input id="clientSeed" type="text" class="seed-input" value="xK9mP2vL7qR4wN8s">
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 uppercase tracking-wider mb-1 block">Nonce</label>
+                                <div class="text-sm text-gray-300 font-mono" style="background: #0a0a0f; padding: 8px 12px; border-radius: 8px; border: 1px solid #1e1e2e;">
+                                    #4,827
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIP IT OPEN Button -->
+                    <div class="text-center pt-2">
+                        <button id="ripButton" class="rip-button" onclick="startRip()">
+                            <span style="position:relative; z-index:1;">&#x1F525; RIP IT OPEN</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== STAGE 2: PACK OPENING ANIMATION ===== -->
+        <section id="stage2" class="stage">
+            <div class="flex items-center justify-center min-h-[60vh]">
+                <div id="packAnimContainer" class="pack-container relative">
+                    <!-- Pack halves for rip effect -->
+                    <div id="packLeftHalf" class="pack-visual" style="clip-path: polygon(0 0, 55% 0, 45% 100%, 0 100%);">
+                        <div class="pack-inner-pattern"></div>
+                        <div class="pack-question-marks">
+                            <span style="top:10%;left:15%;transform:rotate(-15deg);">?</span>
+                            <span style="top:55%;left:10%;transform:rotate(-10deg);">?</span>
+                        </div>
+                    </div>
+                    <div id="packRightHalf" class="pack-visual" style="position:absolute;top:0;left:0;clip-path: polygon(45% 0, 100% 0, 100% 100%, 55% 100%);">
+                        <div class="pack-inner-pattern"></div>
+                        <div class="pack-question-marks">
+                            <span style="top:20%;left:70%;transform:rotate(20deg);">?</span>
+                            <span style="top:75%;left:75%;transform:rotate(15deg);">?</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== STAGE 3: CARD REVEAL ===== -->
+        <section id="stage3" class="stage">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black mb-2">Your Cards</h2>
+                <p class="text-gray-400">Tap each card to reveal, or flip them all</p>
+            </div>
+
+            <div id="cardsRow" class="flex flex-wrap justify-center gap-6 sm:gap-8 mb-8">
+                <!-- Cards are inserted via JS -->
+            </div>
+
+            <div class="text-center">
+                <button id="flipAllBtn" class="flip-btn text-base px-8 py-3" onclick="flipAllCards()">
+                    &#x26A1; Flip All
+                </button>
+            </div>
+        </section>
+
+        <!-- ===== STAGE 4: RESULTS SUMMARY ===== -->
+        <section id="stage4" class="stage">
+            <div class="summary-panel max-w-2xl mx-auto">
+                <!-- Header -->
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl sm:text-4xl font-black mb-1" style="background: linear-gradient(135deg, #00e5ff, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                        YOUR PULL
+                    </h2>
+                    <p class="text-gray-400">Here's what you ripped</p>
+                </div>
+
+                <!-- Cards List -->
+                <div id="resultCards" class="space-y-4 mb-8">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Totals -->
+                <div class="glass-card p-6 mb-6">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Total Value</span>
+                            <span class="text-2xl font-black" style="color: #10b981;">$113.50</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">You Paid</span>
+                            <span class="text-lg font-bold text-gray-300">$25.00</span>
+                        </div>
+                        <div class="h-px" style="background: #1e1e2e;"></div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Profit</span>
+                            <span class="text-xl font-black" style="color: #10b981;">+$88.50 &#x1F389;</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                    <button class="btn-cashout-all flex-1" onclick="alert('Cash out initiated! (Prototype)')">
+                        &#x1F4B0; Cash Out All &mdash; $96.48
+                    </button>
+                    <button class="btn-ship-all flex-1" onclick="alert('Ship all cards! (Prototype)')">
+                        &#x1F4E6; Ship All
+                    </button>
+                </div>
+
+                <!-- Footer Links -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
+                    <a href="packs.html" class="font-semibold hover:opacity-80 transition-opacity" style="color: #00e5ff;">
+                        Rip Another Pack &rarr;
+                    </a>
+                    <a href="fair.html" class="text-gray-400 hover:text-gray-300 transition-colors">
+                        Verify this rip &rarr;
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== CELEBRATION OVERLAY (Stage 5) ===== -->
+    <div id="celebrationOverlay" class="celebration-overlay" style="display:none;">
+        <div class="celebration-content text-center px-6 max-w-lg">
+            <div class="mega-pull-text mb-4">&#x1F525; MASSIVE PULL! &#x1F525;</div>
+            <p class="text-xl font-bold text-white mb-2">You pulled <span style="color:#10b981;">$113.50</span> from a <span style="color:#00e5ff;">$25</span> pack!</p>
+            <p class="text-gray-400 mb-6">That's a <span class="font-bold text-white">4.5x</span> return!</p>
+
+            <!-- Share Buttons -->
+            <div class="flex justify-center gap-3 mb-6">
+                <button class="dismiss-btn flex items-center gap-2" onclick="alert('Share to Twitter (Prototype)')">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    Share
+                </button>
+                <button class="dismiss-btn flex items-center gap-2" onclick="alert('Share to Discord (Prototype)')">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286z"/></svg>
+                    Share
+                </button>
+            </div>
+
+            <button class="dismiss-btn px-8 py-3" onclick="dismissCelebration()">Continue to Results</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== CARD DATA =====
+        const cards = [
+            {
+                name: "Pokemon Scarlet & Violet Booster Pack",
+                grade: null,
+                value: 6.50,
+                rarity: "common",
+                rarityLabel: "Common",
+                glowClass: "card-glow-common",
+                badgeClass: "badge-common",
+                gradientFrom: "#4a5568",
+                gradientTo: "#2d3748",
+                iconEmoji: "&#x1F0CF;"
+            },
+            {
+                name: "PSA 8 Pikachu VMAX",
+                subtitle: "2021 Celebrations",
+                grade: "PSA 8",
+                value: 22.00,
+                rarity: "uncommon",
+                rarityLabel: "Uncommon",
+                glowClass: "card-glow-uncommon",
+                badgeClass: "badge-uncommon",
+                gradientFrom: "#10b981",
+                gradientTo: "#065f46",
+                iconEmoji: "&#x26A1;"
+            },
+            {
+                name: "PSA 9 Charizard ex",
+                subtitle: "Obsidian Flames",
+                grade: "PSA 9",
+                value: 85.00,
+                rarity: "rare",
+                rarityLabel: "Rare",
+                glowClass: "card-glow-rare",
+                badgeClass: "badge-rare",
+                gradientFrom: "#7c3aed",
+                gradientTo: "#4c1d95",
+                iconEmoji: "&#x1F525;"
+            }
+        ];
+
+        let flippedCount = 0;
+        let autoFlipTimer = null;
+
+        // ===== UTILITY FUNCTIONS =====
+
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = 'rgba(16,185,129,0.2)';
+                btn.style.borderColor = 'rgba(16,185,129,0.5)';
+                btn.style.color = '#10b981';
+                setTimeout(() => {
+                    btn.textContent = orig;
+                    btn.style.background = '';
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                }, 1500);
+            });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const hamburger = document.getElementById('hamburger');
+            menu.classList.toggle('open');
+            hamburger.classList.toggle('hamburger-open');
+        }
+
+        function showStage(num) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            const stage = document.getElementById('stage' + num);
+            stage.classList.add('active');
+            stage.classList.add('stage-fade-in');
+        }
+
+        // ===== PARTICLE SYSTEM =====
+
+        function createParticles(x, y, count, colors, sizeRange, durationRange) {
+            const container = document.getElementById('particle-container');
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = sizeRange[0] + Math.random() * (sizeRange[1] - sizeRange[0]);
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const distance = 80 + Math.random() * 200;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                const duration = durationRange[0] + Math.random() * (durationRange[1] - durationRange[0]);
+
+                particle.style.cssText = `
+                    width: ${size}px; height: ${size}px; background: ${color};
+                    left: ${x}px; top: ${y}px;
+                    --tx: ${tx}px; --ty: ${ty}px;
+                    animation: particleBurst ${duration}s ease-out forwards;
+                `;
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), duration * 1000);
+            }
+        }
+
+        function createRipParticles() {
+            const rect = document.getElementById('packAnimContainer').getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const colors = ['#00e5ff', '#7c3aed', '#ffffff', '#10b981', '#f59e0b'];
+            createParticles(cx, cy, 30, colors, [4, 10], [0.6, 1.2]);
+        }
+
+        function createCardParticles(cardEl, rarity) {
+            const rect = cardEl.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            if (rarity === 'rare') {
+                createParticles(cx, cy, 20, ['#7c3aed', '#a855f7', '#c084fc', '#ffffff'], [3, 8], [0.5, 1.0]);
+            } else if (rarity === 'ultra') {
+                createParticles(cx, cy, 35, ['#f59e0b', '#fbbf24', '#fcd34d', '#ffffff'], [4, 10], [0.6, 1.2]);
+                // Screen shake for ultra rare
+                document.getElementById('mainContent').style.animation = 'ultraShake 0.5s ease-in-out';
+                setTimeout(() => document.getElementById('mainContent').style.animation = '', 500);
+            } else if (rarity === 'legendary') {
+                createParticles(cx, cy, 50, ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#ffffff'], [5, 14], [0.8, 1.5]);
+                document.getElementById('mainContent').style.animation = 'ultraShake 0.8s ease-in-out';
+                setTimeout(() => document.getElementById('mainContent').style.animation = '', 800);
+            }
+        }
+
+        // ===== CONFETTI =====
+
+        function launchConfetti(count) {
+            const colors = ['#00e5ff', '#7c3aed', '#10b981', '#f59e0b', '#ef4444', '#ffffff', '#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3'];
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const left = Math.random() * 100;
+                const size = 6 + Math.random() * 10;
+                const duration = 2 + Math.random() * 3;
+                const delay = Math.random() * 2;
+                const isCircle = Math.random() > 0.5;
+
+                piece.style.cssText = `
+                    left: ${left}%; width: ${size}px; height: ${size * (isCircle ? 1 : 0.6)}px;
+                    background: ${color};
+                    border-radius: ${isCircle ? '50%' : '2px'};
+                    animation: confettiFall ${duration}s ease-in ${delay}s forwards;
+                `;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), (duration + delay) * 1000);
+            }
+        }
+
+        // ===== SCREEN FLASH =====
+
+        function screenFlash() {
+            const flash = document.createElement('div');
+            flash.className = 'screen-flash';
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 400);
+        }
+
+        // ===== STAGE 1 -> STAGE 2: START RIP =====
+
+        function startRip() {
+            const ripBtn = document.getElementById('ripButton');
+            ripBtn.disabled = true;
+            ripBtn.style.opacity = '0.5';
+
+            showStage(2);
+
+            const packLeft = document.getElementById('packLeftHalf');
+            const packRight = document.getElementById('packRightHalf');
+
+            // Stage 2a: Shake for 1 second
+            packLeft.classList.add('pack-shaking');
+            packRight.classList.add('pack-shaking');
+
+            setTimeout(() => {
+                // Stage 2b: Rip apart
+                packLeft.classList.remove('pack-shaking');
+                packRight.classList.remove('pack-shaking');
+                packLeft.classList.add('pack-rip-left');
+                packRight.classList.add('pack-rip-right');
+
+                // Particles burst
+                createRipParticles();
+
+                // Screen flash
+                setTimeout(() => {
+                    screenFlash();
+                    // Camera shake on main content
+                    document.getElementById('mainContent').classList.add('camera-shake');
+                    setTimeout(() => document.getElementById('mainContent').classList.remove('camera-shake'), 500);
+
+                    // NOTE: In production, play a satisfying ripping/tearing sound here
+                }, 200);
+
+                // Transition to Stage 3 after rip completes
+                setTimeout(() => {
+                    showStage(3);
+                    renderCards();
+                    startAutoFlip();
+                }, 1200);
+
+            }, 1000);
+        }
+
+        // ===== STAGE 3: RENDER CARDS =====
+
+        function renderCards() {
+            const row = document.getElementById('cardsRow');
+            row.innerHTML = '';
+
+            cards.forEach((card, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center gap-3 card-slide-in';
+                wrapper.style.animationDelay = `${index * 0.15}s`;
+                wrapper.style.opacity = '0';
+                wrapper.style.animationFillMode = 'forwards';
+
+                wrapper.innerHTML = `
+                    <div class="card-wrapper">
+                        <div class="card-inner" id="card-${index}">
+                            <!-- BACK -->
+                            <div class="card-face card-back">
+                                <div class="card-back-pattern"></div>
+                                <span class="card-back-question">?</span>
+                                <span class="card-back-logo">RipBox</span>
+                            </div>
+                            <!-- FRONT -->
+                            <div class="card-face card-front">
+                                <div class="card-front-inner" id="card-front-${index}">
+                                    <div class="card-image-area" style="background: linear-gradient(135deg, ${card.gradientFrom}, ${card.gradientTo});">
+                                        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+                                            <span style="font-size:64px;opacity:0.3;">${card.iconEmoji}</span>
+                                        </div>
+                                        ${card.grade ? `<div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);padding:3px 8px;border-radius:6px;font-size:0.7rem;font-weight:700;color:#fbbf24;">${card.grade}</div>` : ''}
+                                    </div>
+                                    <div class="card-info-area">
+                                        <div class="text-xs font-bold text-white truncate mb-0.5">${card.name}</div>
+                                        ${card.subtitle ? `<div class="text-xs text-gray-500 truncate mb-1">${card.subtitle}</div>` : '<div class="mb-1"></div>'}
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${card.badgeClass}">${card.rarityLabel}</span>
+                                            <span class="text-sm font-bold" style="color: #10b981;">$${card.value.toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="flip-btn" id="flip-btn-${index}" onclick="flipCard(${index})">Flip</button>
+                `;
+                row.appendChild(wrapper);
+            });
+        }
+
+        // ===== FLIP CARD =====
+
+        function flipCard(index) {
+            const cardInner = document.getElementById(`card-${index}`);
+            const flipBtn = document.getElementById(`flip-btn-${index}`);
+
+            if (cardInner.classList.contains('flipped')) return;
+
+            cardInner.classList.add('flipped');
+            flipBtn.disabled = true;
+            flipBtn.textContent = 'Revealed';
+
+            const card = cards[index];
+
+            // Apply glow after flip
+            setTimeout(() => {
+                const cardFront = document.getElementById(`card-front-${index}`);
+                cardFront.parentElement.classList.add(card.glowClass);
+                cardFront.parentElement.classList.add('glow-pulse');
+
+                // Particles for rare+
+                if (card.rarity === 'rare' || card.rarity === 'ultra' || card.rarity === 'legendary') {
+                    createCardParticles(cardInner, card.rarity);
+                }
+            }, 400);
+
+            flippedCount++;
+
+            // Check if all cards are flipped
+            if (flippedCount >= cards.length) {
+                clearTimeout(autoFlipTimer);
+                setTimeout(() => {
+                    transitionToResults();
+                }, 1500);
+            }
+        }
+
+        // ===== AUTO FLIP =====
+
+        function startAutoFlip() {
+            let currentCard = 0;
+            function flipNext() {
+                if (currentCard < cards.length) {
+                    const cardInner = document.getElementById(`card-${currentCard}`);
+                    if (cardInner && !cardInner.classList.contains('flipped')) {
+                        flipCard(currentCard);
+                    }
+                    currentCard++;
+                    if (currentCard < cards.length) {
+                        autoFlipTimer = setTimeout(flipNext, 1500);
+                    }
+                }
+            }
+            // Start first flip after a short delay
+            autoFlipTimer = setTimeout(flipNext, 1200);
+        }
+
+        // ===== FLIP ALL =====
+
+        function flipAllCards() {
+            clearTimeout(autoFlipTimer);
+            cards.forEach((_, index) => {
+                setTimeout(() => flipCard(index), index * 200);
+            });
+        }
+
+        // ===== TRANSITION TO RESULTS (STAGE 4) =====
+
+        function transitionToResults() {
+            showStage(4);
+            renderResultCards();
+            launchConfetti(30);
+
+            // Check for big celebration (value > 2x pack price)
+            const totalValue = cards.reduce((sum, c) => sum + c.value, 0);
+            const packPrice = 25;
+            if (totalValue > packPrice * 2) {
+                // Trigger Stage 5 celebration
+                setTimeout(() => {
+                    showCelebration();
+                }, 800);
+            }
+        }
+
+        // ===== RENDER RESULT CARDS =====
+
+        function renderResultCards() {
+            const container = document.getElementById('resultCards');
+            container.innerHTML = '';
+
+            cards.forEach((card, index) => {
+                const cashoutValue = (card.value * 0.85).toFixed(2);
+                const resultCard = document.createElement('div');
+                resultCard.className = 'glass-card p-4 summary-panel';
+                resultCard.style.animationDelay = `${index * 0.1}s`;
+
+                resultCard.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <!-- Card Thumbnail -->
+                        <div class="w-16 h-20 rounded-lg flex-shrink-0 flex items-center justify-center"
+                             style="background: linear-gradient(135deg, ${card.gradientFrom}, ${card.gradientTo});">
+                            <span style="font-size:28px;opacity:0.5;">${card.iconEmoji}</span>
+                        </div>
+
+                        <!-- Card Info -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-bold text-white truncate">${card.name}</span>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${card.grade ? `<span class="text-xs font-bold px-2 py-0.5 rounded" style="background:rgba(251,191,36,0.15);color:#fbbf24;">${card.grade}</span>` : ''}
+                                <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${card.badgeClass}">${card.rarityLabel}</span>
+                                <span class="text-sm font-bold" style="color: #10b981;">$${card.value.toFixed(2)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex flex-col gap-2 flex-shrink-0">
+                            <button class="btn-cashout text-xs py-2 px-3" onclick="alert('Cash out $${cashoutValue} (Prototype)')">
+                                &#x1F4B0; $${cashoutValue}
+                            </button>
+                            <button class="btn-ship text-xs py-2 px-3" onclick="alert('Ship card (Prototype)')">
+                                &#x1F4E6; Ship
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(resultCard);
+            });
+        }
+
+        // ===== STAGE 5: CELEBRATION =====
+
+        function showCelebration() {
+            document.getElementById('celebrationOverlay').style.display = 'flex';
+            launchConfetti(60);
+            // Launch more confetti waves
+            setTimeout(() => launchConfetti(40), 1000);
+            setTimeout(() => launchConfetti(30), 2000);
+        }
+
+        function dismissCelebration() {
+            const overlay = document.getElementById('celebrationOverlay');
+            overlay.style.opacity = '0';
+            overlay.style.transition = 'opacity 0.3s';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                overlay.style.opacity = '';
+                overlay.style.transition = '';
+            }, 300);
+        }
+    </script>
+</body>
+</html>
